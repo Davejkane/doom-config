@@ -1,0 +1,16 @@
+#+title: Todo
+
+* To be done [6/10]
+- [X] Setup vterm
+- [X] Get the typescript language server working
+- [ ] Get treesitter working for html and css
+- [ ] Turn off autocomplete for all words
+- [ ] Install olivetti mode and hook it up for org mode
+- [ ] Add word count to the modeline
+- [X] Set up LSP for elixir
+- [X] Set up solarised
+- [X] Make emacs start in fullscreen mode
+- [X] windmove bindings
+* Would be cool
+- [X] Open vterm in a dedicated buffer
+- [ ] remap the insert mode leader - clashes with raycast
