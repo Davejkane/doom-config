@@ -91,7 +91,7 @@
   (setq olivetti-style 'fancy      ; fringes outside, margins inside
         olivetti-margin-width 12   ; paper-coloured gutter each side
         olivetti-body-width 80)
-  (set-face-attribute 'olivetti-fringe nil :background "#333355"))
+  (set-face-attribute 'olivetti-fringe nil :background "#3A404B"))
 
 (use-package! typewriter
   :config
