@@ -128,6 +128,18 @@
   (pcase-dolist (`(,face ,attr ,value) +write-mode-saved-faces)
     (set-face-attribute face nil attr value)))
 
+(defvar-local +write-mode-smartparens-was-on nil
+  "Whether `smartparens-mode' was on before `write-mode' turned it off.")
+
+(defun +write-mode-disable-smartparens ()
+  (setq +write-mode-smartparens-was-on (bound-and-true-p smartparens-mode))
+  (smartparens-mode -1))
+
+(defun +write-mode-restore-smartparens ()
+  (when +write-mode-smartparens-was-on
+    (smartparens-mode 1))
+  (setq +write-mode-smartparens-was-on nil))
+
 (define-minor-mode write-mode
   "Turn on visual-line-mode, olivetti-mode and flyspell-mode together."
   :init-value nil
@@ -140,6 +152,7 @@
         (display-line-numbers-mode -1)
         (selectric-mode 1)
         (flyspell-mode 1)
+        (+write-mode-disable-smartparens)
         (+write-mode-enable-paper-theme))
     (olivetti-mode -1)
     (typewriter-mode -1)
@@ -147,6 +160,7 @@
     (display-line-numbers-mode 1)
     (selectric-mode -1)
     (flyspell-mode -1)
+    (+write-mode-restore-smartparens)
     (+write-mode-restore-theme)))
 
 ;; Whenever you reconfigure a package, make sure to wrap your config in an
