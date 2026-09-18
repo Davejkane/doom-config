@@ -97,7 +97,8 @@
 (use-package! typewriter
   :config
   (setq typewriter-fill-column 80)
-  (setq typewriter-recenter t))
+  (setq typewriter-recenter t)
+  (setq typewriter-warning-bell-offset 6))
 
 (use-package! selectric-mode)
 
