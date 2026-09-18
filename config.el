@@ -48,7 +48,8 @@
 (map! :i "C-." #'doom/leader)
 
 (map! "s-b" #'treemacs
-      "s-j" #'+vterm/toggle)
+      "s-j" #'+vterm/toggle
+      "s-w" #'write-mode)
 
 (map! :leader
       "SPC" #'save-buffer)
