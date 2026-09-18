@@ -98,6 +98,7 @@
   (setq typewriter-fill-column 80)
   (setq typewriter-recenter t))
 
+(use-package! selectric-mode)
 
 (define-minor-mode write-mode
   "Turn on visual-line-mode, olivetti-mode and flyspell-mode together."
@@ -109,15 +110,14 @@
         (typewriter-mode 1)
         (evil-mode -1)
         (display-line-numbers-mode -1)
+        (selectric-mode 1)
         (flyspell-mode 1))
     (olivetti-mode -1)
     (typewriter-mode -1)
     (evil-mode 1)
     (display-line-numbers-mode 1)
+    (selectric-mode -1)
     (flyspell-mode -1)))
-
-(use-package! selectric-mode)
-
 
 ;; Whenever you reconfigure a package, make sure to wrap your config in an
 ;; `with-eval-after-load' block, otherwise Doom's defaults may override your

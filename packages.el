@@ -25,7 +25,7 @@
 
 (package! selectric-mode
   :recipe (:local-repo "~/.config/doom/lisp/selectric-mode"
-           :files ("*.el")
+           :files ("*.el" "*.wav")
            :build (:not compile)))
 
 ;; To install a package directly from a remote git repo, you must specify a
