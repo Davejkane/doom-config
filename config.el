@@ -100,7 +100,9 @@
   (setq typewriter-recenter t)
   (setq typewriter-warning-bell-offset 6))
 
-(use-package! selectric-mode)
+(use-package! selectric-mode
+  :config
+  (setq selectric-ping-offset 6))
 
 (defvar +write-mode-previous-themes nil
   "Themes that were enabled before `write-mode' switched to the paper theme.")
