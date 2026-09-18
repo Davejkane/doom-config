@@ -141,6 +141,18 @@
     (smartparens-mode 1))
   (setq +write-mode-smartparens-was-on nil))
 
+(defvar-local +write-mode-show-paren-was-on nil
+  "Whether `show-paren-mode' was on in this buffer before `write-mode' turned it off.")
+
+(defun +write-mode-disable-show-paren ()
+  (setq +write-mode-show-paren-was-on (bound-and-true-p show-paren-mode))
+  (show-paren-local-mode -1))
+
+(defun +write-mode-restore-show-paren ()
+  (when +write-mode-show-paren-was-on
+    (show-paren-local-mode 1))
+  (setq +write-mode-show-paren-was-on nil))
+
 (define-minor-mode write-mode
   "Turn on visual-line-mode, olivetti-mode and flyspell-mode together."
   :init-value nil
@@ -154,6 +166,7 @@
         (selectric-mode 1)
         (flyspell-mode 1)
         (+write-mode-disable-smartparens)
+        (+write-mode-disable-show-paren)
         (+write-mode-enable-paper-theme))
     (olivetti-mode -1)
     (typewriter-mode -1)
@@ -162,6 +175,7 @@
     (selectric-mode -1)
     (flyspell-mode -1)
     (+write-mode-restore-smartparens)
+    (+write-mode-restore-show-paren)
     (+write-mode-restore-theme)))
 
 ;; Whenever you reconfigure a package, make sure to wrap your config in an
