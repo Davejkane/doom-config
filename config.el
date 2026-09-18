@@ -68,6 +68,13 @@
  "L"            'up-list
  )
 
+(setq-default indicate-empty-lines nil)
+
+(global-vi-tilde-fringe-mode -1)
+
+(add-hook 'olivetti-mode-hook
+          (lambda () (setq indicate-empty-lines nil)))
+
 (use-package! treesit-auto
   :custom
   (treesit-auto-install 'prompt)
@@ -79,6 +86,37 @@
   :config
   (lsp-treemacs-sync-mode 1))
 
+(use-package! olivetti
+  :config
+  (setq olivetti-style 'fancy      ; fringes outside, margins inside
+        olivetti-margin-width 12   ; paper-coloured gutter each side
+        olivetti-body-width 80)
+  (set-face-attribute 'olivetti-fringe nil :background "#333355"))
+
+(use-package! typewriter
+  :config
+  (setq typewriter-fill-column 80)
+  (setq typewriter-recenter t))
+
+
+(define-minor-mode write-mode
+  "Turn on visual-line-mode, olivetti-mode and flyspell-mode together."
+  :init-value nil
+  :lighter " Writing"
+  (if write-mode
+      (progn
+        (olivetti-mode 1)
+        (typewriter-mode 1)
+        (evil-mode -1)
+        (display-line-numbers-mode -1)
+        (flyspell-mode 1))
+    (olivetti-mode -1)
+    (typewriter-mode -1)
+    (evil-mode 1)
+    (display-line-numbers-mode 1)
+    (flyspell-mode -1)))
+
+(use-package! selectric-mode)
 
 
 ;; Whenever you reconfigure a package, make sure to wrap your config in an

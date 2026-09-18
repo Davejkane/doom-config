@@ -16,6 +16,18 @@
 
 (package! lsp-treemacs)
 
+(package! olivetti)
+
+(package! typewriter
+  :recipe (:local-repo "~/.config/doom/lisp/typewriter.el"
+           :files ("*.el")
+           :build (:not compile)))
+
+(package! selectric-mode
+  :recipe (:local-repo "~/.config/doom/lisp/selectric-mode"
+           :files ("*.el")
+           :build (:not compile)))
+
 ;; To install a package directly from a remote git repo, you must specify a
 ;; `:recipe'. You'll find documentation on what `:recipe' accepts here:
 ;; https://github.com/radian-software/straight.el#the-recipe-format

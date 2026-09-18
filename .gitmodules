@@ -1,0 +1,6 @@
+[submodule "lisp/typewriter.el"]
+	path = lisp/typewriter.el
+	url = https://github.com/enricoflor/typewriter.el.git
+[submodule "lisp/selectric-mode"]
+	path = lisp/selectric-mode
+	url = https://github.com/rbanffy/selectric-mode.git
