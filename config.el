@@ -100,6 +100,34 @@
 
 (use-package! selectric-mode)
 
+(defvar +write-mode-previous-themes nil
+  "Themes that were enabled before `write-mode' switched to the paper theme.")
+
+(defvar +write-mode-saved-faces nil
+  "Alist of (FACE ATTR VALUE) saved before entering write-mode's paper theme.")
+
+(defun +write-mode--save-face (face attr)
+  (push (list face attr (face-attribute face attr nil t)) +write-mode-saved-faces))
+
+(defun +write-mode-enable-paper-theme ()
+  (setq +write-mode-previous-themes custom-enabled-themes)
+  (setq +write-mode-saved-faces nil)
+  (+write-mode--save-face 'default :background)
+  (+write-mode--save-face 'hl-line :background)
+  (+write-mode--save-face 'olivetti-fringe :background)
+  (mapc #'disable-theme custom-enabled-themes)
+  (load-theme 'doom-gruvbox-light t)
+  (set-face-attribute 'default nil :background "#F7F6F1")
+  (set-face-attribute 'hl-line nil :background "#F7F6F1")
+  (set-face-attribute 'olivetti-fringe nil :background "#EAE7DA"))
+
+(defun +write-mode-restore-theme ()
+  (mapc #'disable-theme custom-enabled-themes)
+  (dolist (theme (reverse +write-mode-previous-themes))
+    (enable-theme theme))
+  (pcase-dolist (`(,face ,attr ,value) +write-mode-saved-faces)
+    (set-face-attribute face nil attr value)))
+
 (define-minor-mode write-mode
   "Turn on visual-line-mode, olivetti-mode and flyspell-mode together."
   :init-value nil
@@ -111,13 +139,15 @@
         (evil-mode -1)
         (display-line-numbers-mode -1)
         (selectric-mode 1)
-        (flyspell-mode 1))
+        (flyspell-mode 1)
+        (+write-mode-enable-paper-theme))
     (olivetti-mode -1)
     (typewriter-mode -1)
     (evil-mode 1)
     (display-line-numbers-mode 1)
     (selectric-mode -1)
-    (flyspell-mode -1)))
+    (flyspell-mode -1)
+    (+write-mode-restore-theme)))
 
 ;; Whenever you reconfigure a package, make sure to wrap your config in an
 ;; `with-eval-after-load' block, otherwise Doom's defaults may override your
