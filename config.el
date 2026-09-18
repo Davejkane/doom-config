@@ -32,7 +32,7 @@
 ;; There are two ways to load a theme. Both assume the theme is installed and
 ;; available. You can either set `doom-theme' or manually load a theme with the
 ;; `load-theme' function. This is the default:
-(toggle-frame-fullscreen)
+(add-to-list 'default-frame-alist '(fullscreen . fullboth))
 
 (setq doom-theme 'doom-one)
 
@@ -153,6 +153,18 @@
     (show-paren-local-mode 1))
   (setq +write-mode-show-paren-was-on nil))
 
+(defvar-local +write-mode-saved-mode-line-format nil
+  "The buffer's `mode-line-format' before `write-mode' hid it.")
+
+(defun +write-mode-hide-modeline ()
+  (setq +write-mode-saved-mode-line-format mode-line-format)
+  (setq mode-line-format nil)
+  (force-mode-line-update))
+
+(defun +write-mode-restore-modeline ()
+  (setq mode-line-format +write-mode-saved-mode-line-format)
+  (force-mode-line-update))
+
 (define-minor-mode write-mode
   "Turn on visual-line-mode, olivetti-mode and flyspell-mode together."
   :init-value nil
@@ -167,6 +179,7 @@
         (flyspell-mode 1)
         (+write-mode-disable-smartparens)
         (+write-mode-disable-show-paren)
+        (+write-mode-hide-modeline)
         (+write-mode-enable-paper-theme))
     (olivetti-mode -1)
     (typewriter-mode -1)
@@ -176,6 +189,7 @@
     (flyspell-mode -1)
     (+write-mode-restore-smartparens)
     (+write-mode-restore-show-paren)
+    (+write-mode-restore-modeline)
     (+write-mode-restore-theme)))
 
 ;; Whenever you reconfigure a package, make sure to wrap your config in an
