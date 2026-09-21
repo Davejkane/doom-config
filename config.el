@@ -157,11 +157,16 @@
   (setq +write-mode-show-paren-was-on nil))
 
 (defvar-local +write-mode-saved-mode-line-format nil
-  "The buffer's `mode-line-format' before `write-mode' hid it.")
+  "The buffer's `mode-line-format' before `write-mode' replaced it.")
 
-(defun +write-mode-hide-modeline ()
+(defun +write-mode--word-count ()
+  "Return \" N words\" (or \" 1 word\") for the current buffer."
+  (let ((n (count-words (point-min) (point-max))))
+    (format " %d word%s" n (if (= n 1) "" "s"))))
+
+(defun +write-mode-enable-word-count-modeline ()
   (setq +write-mode-saved-mode-line-format mode-line-format)
-  (setq mode-line-format nil)
+  (setq mode-line-format '((:eval (+write-mode--word-count))))
   (force-mode-line-update))
 
 (defun +write-mode-restore-modeline ()
@@ -182,7 +187,7 @@
         (flyspell-mode 1)
         (+write-mode-disable-smartparens)
         (+write-mode-disable-show-paren)
-        (+write-mode-hide-modeline)
+        (+write-mode-enable-word-count-modeline)
         (+write-mode-enable-paper-theme))
     (olivetti-mode -1)
     (typewriter-mode -1)
