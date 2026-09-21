@@ -159,17 +159,68 @@
 (defvar-local +write-mode-saved-mode-line-format nil
   "The buffer's `mode-line-format' before `write-mode' replaced it.")
 
-(defun +write-mode--word-count ()
-  "Return \" N words\" (or \" 1 word\") for the current buffer."
-  (let ((n (count-words (point-min) (point-max))))
-    (format " %d word%s" n (if (= n 1) "" "s"))))
+(defvar-local +write-mode-session-start-time nil
+  "Time write-mode was last turned on in this buffer, from `current-time'.")
+
+(defvar-local +write-mode-session-start-words 0
+  "Word count of the buffer when write-mode was last turned on.")
+
+(defvar-local +write-mode-session-timer nil
+  "Timer that refreshes the modeline every second so the session clock
+ticks even when not typing.")
+
+(defun +write-mode--format-duration (seconds)
+  "Format SECONDS as MM:SS."
+  (format "%02d:%02d" (/ seconds 60) (% seconds 60)))
+
+(defun +write-mode--mode-line ()
+  "Modeline string: total words, words added this session, session time."
+  (let* ((total (count-words (point-min) (point-max)))
+         (session-words (- total +write-mode-session-start-words))
+         (elapsed (if +write-mode-session-start-time
+                      (floor (float-time (time-since +write-mode-session-start-time)))
+                    0)))
+    (format " Total Words: %d   Session Words: %d   Session Time: %s"
+            total session-words (+write-mode--format-duration elapsed))))
+
+(defun +write-mode-start-session-timer ()
+  "Start a per-second timer that keeps the session clock live.
+
+`:eval' mode-line constructs only refresh on redisplay, which normally
+happens after each command -- with no typing, redisplay wouldn't
+happen and the clock would appear frozen.  The timer periodically
+forces a refresh instead.  Cancels itself once the buffer is dead or
+`write-mode' is no longer on, in case it's ever left running past
+`+write-mode-stop-session-timer'."
+  (let* ((buf (current-buffer))
+         (timer nil))
+    (setq timer
+          (run-at-time
+           1 1
+           (lambda ()
+             (if (buffer-live-p buf)
+                 (with-current-buffer buf
+                   (if write-mode
+                       (force-mode-line-update)
+                     (cancel-timer timer)))
+               (cancel-timer timer)))))
+    (setq +write-mode-session-timer timer)))
+
+(defun +write-mode-stop-session-timer ()
+  (when +write-mode-session-timer
+    (cancel-timer +write-mode-session-timer)
+    (setq +write-mode-session-timer nil)))
 
 (defun +write-mode-enable-word-count-modeline ()
   (setq +write-mode-saved-mode-line-format mode-line-format)
-  (setq mode-line-format '((:eval (+write-mode--word-count))))
+  (setq +write-mode-session-start-time (current-time))
+  (setq +write-mode-session-start-words (count-words (point-min) (point-max)))
+  (+write-mode-start-session-timer)
+  (setq mode-line-format '((:eval (+write-mode--mode-line))))
   (force-mode-line-update))
 
 (defun +write-mode-restore-modeline ()
+  (+write-mode-stop-session-timer)
   (setq mode-line-format +write-mode-saved-mode-line-format)
   (force-mode-line-update))
 
