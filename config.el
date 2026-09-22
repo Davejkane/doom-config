@@ -244,6 +244,23 @@ clamped to the normal height instead) and restores your original
 (defun +write-mode-restore-spacing ()
   (setq-local line-spacing +write-mode-saved-line-spacing))
 
+(defvar-local +write-mode-saved-cursor-type t
+  "The buffer's `cursor-type' before `write-mode' changed it.")
+
+(defun +write-mode-enable-cursor ()
+  "Switch to a bar cursor for the duration of write-mode.
+
+The default box cursor is drawn to fill the entire display line's
+allocated height, which includes `write-mode-spacing''s added
+`line-spacing' -- so it visibly grows along with the line height. A
+bar cursor is anchored to the text's own font metrics rather than the
+line's full height, so it stays sized to the characters instead."
+  (setq +write-mode-saved-cursor-type cursor-type)
+  (setq-local cursor-type 'bar))
+
+(defun +write-mode-restore-cursor ()
+  (setq-local cursor-type +write-mode-saved-cursor-type))
+
 (define-minor-mode write-mode
   "Turn on visual-line-mode, olivetti-mode and flyspell-mode together."
   :init-value nil
@@ -260,6 +277,7 @@ clamped to the normal height instead) and restores your original
         (+write-mode-disable-show-paren)
         (+write-mode-enable-word-count-modeline)
         (+write-mode-enable-spacing)
+        (+write-mode-enable-cursor)
         (+write-mode-enable-paper-theme))
     (olivetti-mode -1)
     (typewriter-mode -1)
@@ -271,6 +289,7 @@ clamped to the normal height instead) and restores your original
     (+write-mode-restore-show-paren)
     (+write-mode-restore-modeline)
     (+write-mode-restore-spacing)
+    (+write-mode-restore-cursor)
     (+write-mode-restore-theme)))
 
 ;; Whenever you reconfigure a package, make sure to wrap your config in an
