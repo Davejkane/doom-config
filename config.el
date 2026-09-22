@@ -250,11 +250,15 @@ clamped to the normal height instead) and restores your original
 (defun +write-mode-enable-cursor ()
   "Switch to a bar cursor for the duration of write-mode.
 
-The default box cursor is drawn to fill the entire display line's
-allocated height, which includes `write-mode-spacing''s added
-`line-spacing' -- so it visibly grows along with the line height. A
-bar cursor is anchored to the text's own font metrics rather than the
-line's full height, so it stays sized to the characters instead."
+Any cursor shape is drawn within the display line's full allocated
+height, which includes `write-mode-spacing''s added `line-spacing' --
+confirmed by testing both `box' and `bar': neither's height can be
+decoupled from the line height, and `cursor-type' has no option for an
+explicit height on a vertical bar (only `(bar . WIDTH)', which is
+width only; height is only configurable on the very different-looking
+`hbar'). A bar is still a worthwhile improvement over the default box
+-- much slimmer and less visually jarring -- even though it doesn't
+fully solve the height."
   (setq +write-mode-saved-cursor-type cursor-type)
   (setq-local cursor-type 'bar))
 
