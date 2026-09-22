@@ -224,6 +224,26 @@ forces a refresh instead.  Cancels itself once the buffer is dead or
   (setq mode-line-format +write-mode-saved-mode-line-format)
   (force-mode-line-update))
 
+(defvar write-mode-spacing 1.5
+  "Line height multiplier while `write-mode' is active.
+
+For example, 1.5 makes lines one and a half times their normal
+height.  `write-mode' converts this to the `line-spacing' value needed
+to produce that height (`line-spacing' is additional space on top of
+the normal height, so a multiplier below 1 can't be honored -- it's
+clamped to the normal height instead) and restores your original
+`line-spacing' when you leave write-mode.")
+
+(defvar-local +write-mode-saved-line-spacing nil
+  "The buffer's `line-spacing' before `write-mode' changed it.")
+
+(defun +write-mode-enable-spacing ()
+  (setq +write-mode-saved-line-spacing line-spacing)
+  (setq-local line-spacing (max 0 (1- write-mode-spacing))))
+
+(defun +write-mode-restore-spacing ()
+  (setq-local line-spacing +write-mode-saved-line-spacing))
+
 (define-minor-mode write-mode
   "Turn on visual-line-mode, olivetti-mode and flyspell-mode together."
   :init-value nil
@@ -239,6 +259,7 @@ forces a refresh instead.  Cancels itself once the buffer is dead or
         (+write-mode-disable-smartparens)
         (+write-mode-disable-show-paren)
         (+write-mode-enable-word-count-modeline)
+        (+write-mode-enable-spacing)
         (+write-mode-enable-paper-theme))
     (olivetti-mode -1)
     (typewriter-mode -1)
@@ -249,6 +270,7 @@ forces a refresh instead.  Cancels itself once the buffer is dead or
     (+write-mode-restore-smartparens)
     (+write-mode-restore-show-paren)
     (+write-mode-restore-modeline)
+    (+write-mode-restore-spacing)
     (+write-mode-restore-theme)))
 
 ;; Whenever you reconfigure a package, make sure to wrap your config in an
