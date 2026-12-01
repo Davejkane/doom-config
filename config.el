@@ -86,9 +86,50 @@
   :config
   (lsp-treemacs-sync-mode 1))
 
-;; Distraction-free prose writing (olivetti + typewriter + selectric-mode,
-;; wrapped up as `write-mode', bound to s-w) lives in its own file.
-(load! "write-mode")
+;; pantsmith (~/el/pantsmith): fiction writing on an olivetti page.
+;; s-w toggles pant-mode (forward-only drafting); s-e toggles smith-mode
+;; (editing an org manuscript with its notes file alongside).
+;; (The old write-mode.el is no longer loaded.)
+(use-package! pant-mode
+  :commands pant-mode
+  :init
+  (map! "s-w" #'pant-mode))
+
+(use-package! smith-mode
+  :commands (smith-mode smith-show-notes)
+  :init
+  (map! "s-e" #'smith-mode)
+  :config
+  (map! :map smith-mode-map
+        :n "RET" #'smith-ret
+        :m "]a"  #'smith-next
+        :m "[a"  #'smith-prev
+        :localleader
+        (:prefix ("a" . "annotations")
+         :desc "Annotate selection"  "a" #'smith-annotate
+         :desc "Jump to note"        "j" #'smith-jump
+         :desc "Follow mode"         "F" #'smith-follow-mode
+         :desc "Show notes window"   "l" #'smith-show-notes
+         :desc "Toggle markers"      "m" #'smith-show-markers
+         :desc "Filter annotations"  "f" #'smith-filter
+         :desc "Set type"            "t" #'smith-set-type
+         :desc "Resolve / reopen"    "r" #'smith-resolve
+         :desc "Delete annotation"   "d" #'smith-delete
+         :desc "Repair annotations"  "o" #'smith-orphans
+         :desc "Re-anchor to region" "A" #'smith-reanchor
+         :desc "Cycle notes view"    "v" #'smith-notes-cycle-view)
+        :map smith-notes-mode-map
+        :n "RET" #'smith-notes-ret
+        :localleader
+        (:prefix ("a" . "annotations")
+         :desc "Back to manuscript"  "b" #'smith-back
+         :desc "Jump to passage"     "j" #'smith-jump
+         :desc "Filter annotations"  "f" #'smith-filter
+         :desc "Set type"            "t" #'smith-set-type
+         :desc "Resolve / reopen"    "r" #'smith-resolve
+         :desc "Delete annotation"   "d" #'smith-delete
+         :desc "Repair annotations"  "o" #'smith-orphans
+         :desc "Cycle notes view"    "v" #'smith-notes-cycle-view)))
 
 ;; Whenever you reconfigure a package, make sure to wrap your config in an
 ;; `with-eval-after-load' block, otherwise Doom's defaults may override your

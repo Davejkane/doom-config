@@ -18,6 +18,11 @@
 
 (package! olivetti)
 
+(package! pantsmith
+  :recipe (:local-repo "~/el/pantsmith"
+           :files ("*.el")
+           :build (:not compile)))
+
 (package! typewriter
   :recipe (:local-repo "~/.config/doom/lisp/typewriter.el"
            :files ("*.el")
